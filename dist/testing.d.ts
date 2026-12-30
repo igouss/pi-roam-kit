@@ -3,9 +3,11 @@ import { type HttpRequest } from "@earendil-works/pi-roam/v1/server";
  * Stages a clean copy of a plugin (excluding `node_modules`, `.git`, and optionally `test`)
  * into a temporary directory, dereferencing non-host runtime `dependencies` into
  * `<staged>/node_modules/` so Chord's `realpath` package containment checks pass.
+ * Pass `hoistRoot` when staging a dependency plugin located inside another repo's `node_modules`.
  */
 export declare function stagePlugin(options: {
     readonly root: string;
+    readonly hoistRoot?: string;
     readonly prefix?: string;
     readonly extraDirs?: readonly string[];
     readonly keepTests?: boolean;

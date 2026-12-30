@@ -26,7 +26,20 @@ function runtimeDepNames(manifest) {
         ...Object.keys(manifest.optionalDependencies ?? {}),
     ];
 }
-async function resolveDependencyDir(root, targetDir, item, copiedHoisted) {
+function findHoistedDependencyDir(root, hoistRoot, dep) {
+    const localDir = join(root, "node_modules", dep);
+    if (existsSync(localDir)) {
+        return localDir;
+    }
+    if (hoistRoot !== root) {
+        const parentDir = join(hoistRoot, "node_modules", dep);
+        if (existsSync(parentDir)) {
+            return parentDir;
+        }
+    }
+    return undefined;
+}
+async function resolveDependencyDir(root, hoistRoot, targetDir, item, copiedHoisted) {
     if (item.pkgDir !== root) {
         const nestedDir = join(item.pkgDir, "node_modules", item.dep);
         if (existsSync(nestedDir)) {
@@ -36,8 +49,8 @@ async function resolveDependencyDir(root, targetDir, item, copiedHoisted) {
     if (copiedHoisted.has(item.dep)) {
         return undefined;
     }
-    const hoistedDir = join(root, "node_modules", item.dep);
-    if (!existsSync(hoistedDir)) {
+    const hoistedDir = findHoistedDependencyDir(root, hoistRoot, item.dep);
+    if (hoistedDir === undefined) {
         return undefined;
     }
     copiedHoisted.add(item.dep);
@@ -47,7 +60,7 @@ async function resolveDependencyDir(root, targetDir, item, copiedHoisted) {
     });
     return hoistedDir;
 }
-async function copyRuntimeDependencies(root, targetDir) {
+async function copyRuntimeDependencies(root, hoistRoot, targetDir) {
     const rootManifest = await readManifest(root);
     if (rootManifest === undefined) {
         return;
@@ -60,7 +73,7 @@ async function copyRuntimeDependencies(root, targetDir) {
         if (item === undefined || HOST_PACKAGES.has(item.dep)) {
             continue;
         }
-        const resolvedDir = await resolveDependencyDir(root, targetDir, item, copiedHoisted);
+        const resolvedDir = await resolveDependencyDir(root, hoistRoot, targetDir, item, copiedHoisted);
         if (resolvedDir === undefined || visitedDirs.has(resolvedDir)) {
             continue;
         }
@@ -75,6 +88,7 @@ async function copyRuntimeDependencies(root, targetDir) {
  * Stages a clean copy of a plugin (excluding `node_modules`, `.git`, and optionally `test`)
  * into a temporary directory, dereferencing non-host runtime `dependencies` into
  * `<staged>/node_modules/` so Chord's `realpath` package containment checks pass.
+ * Pass `hoistRoot` when staging a dependency plugin located inside another repo's `node_modules`.
  */
 export async function stagePlugin(options) {
     const excluded = new Set(["node_modules", ".git"]);
@@ -97,7 +111,7 @@ export async function stagePlugin(options) {
                 await cp(srcExtra, dstExtra, { recursive: true });
             }
         }
-        await copyRuntimeDependencies(options.root, dir);
+        await copyRuntimeDependencies(options.root, options.hoistRoot ?? options.root, dir);
         return {
             dir,
             cleanup: () => rm(dir, { recursive: true, force: true }),

@@ -76,4 +76,43 @@ describe("testing helpers", () => {
       rmSync(base, { recursive: true, force: true });
     }
   });
+
+  it("stagePlugin resolves hoisted runtime deps from hoistRoot when staging a dependency plugin", async () => {
+    const base = mkdtempSync(join(tmpdir(), "pi-roam-kit-hoist-test-"));
+    const hostRoot = join(base, "consumer");
+    const depPluginRoot = join(hostRoot, "node_modules", "dep-plugin");
+    try {
+      mkdirSync(join(depPluginRoot), { recursive: true });
+      mkdirSync(join(hostRoot, "node_modules", "@igouss", "pi-roam-kit"), { recursive: true });
+      writeFileSync(
+        join(depPluginRoot, "package.json"),
+        JSON.stringify({
+          name: "dep-plugin",
+          dependencies: { "@igouss/pi-roam-kit": "0.1.4" },
+        }),
+      );
+      writeFileSync(join(depPluginRoot, "server.ts"), "export default {};\n");
+      writeFileSync(
+        join(hostRoot, "node_modules", "@igouss", "pi-roam-kit", "package.json"),
+        JSON.stringify({ name: "@igouss/pi-roam-kit", version: "0.1.4" }),
+      );
+
+      const staged = await stagePlugin({
+        root: depPluginRoot,
+        hoistRoot: hostRoot,
+        prefix: "pi-roam-kit-hoist-staged-",
+      });
+      try {
+        assert.equal(existsSync(join(staged.dir, "server.ts")), true);
+        assert.equal(
+          existsSync(join(staged.dir, "node_modules", "@igouss", "pi-roam-kit", "package.json")),
+          true,
+        );
+      } finally {
+        await staged.cleanup();
+      }
+    } finally {
+      rmSync(base, { recursive: true, force: true });
+    }
+  });
 });
