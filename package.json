@@ -1,6 +1,6 @@
 {
   "name": "@igouss/pi-roam-kit",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Domain-agnostic foundational TypeScript kit, Biome fitness presets, and test harnesses for Pi Roam plugins.",
   "type": "module",
   "repository": {
@@ -75,7 +75,7 @@
     "README.md"
   ],
   "scripts": {
-    "build": "node -e \"import('node:fs').then(fs=>{fs.rmSync('dist',{recursive:true,force:true})})\" && tsc -p tsconfig.build.json",
+    "compile": "node -e \"import('node:fs').then(fs=>{fs.rmSync('dist',{recursive:true,force:true})})\" && tsc -p tsconfig.build.json",
     "check:dist": "node bin/check-dist.mjs",
     "format": "biome check --write .",
     "lint": "biome check --error-on-warnings --diagnostic-level=info .",
