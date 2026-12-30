@@ -1,6 +1,6 @@
 {
   "name": "@igouss/pi-roam-kit",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "description": "Domain-agnostic foundational TypeScript kit, Biome fitness presets, and test harnesses for Pi Roam plugins.",
   "type": "module",
   "repository": {

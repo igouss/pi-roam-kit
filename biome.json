@@ -111,6 +111,16 @@
           }
         }
       }
+    },
+    {
+      "includes": ["src/testing.ts"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": "off"
+          }
+        }
+      }
     }
   ]
 }

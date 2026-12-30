@@ -55,6 +55,21 @@
         "noNonNullAssertion": "error",
         "noParameterAssign": "error",
         "noRestrictedGlobals": "error",
+        "noRestrictedImports": {
+          "level": "error",
+          "options": {
+            "paths": {
+              "node:child_process": {
+                "importNames": ["execSync", "execFileSync", "spawnSync"],
+                "message": "Synchronous child_process calls block Pi Roam's server event loop and can deadlock; use async execFile/spawn instead."
+              },
+              "child_process": {
+                "importNames": ["execSync", "execFileSync", "spawnSync"],
+                "message": "Synchronous child_process calls block Pi Roam's server event loop and can deadlock; use async execFile/spawn instead."
+              }
+            }
+          }
+        },
         "noUnusedTemplateLiteral": "error",
         "noUselessElse": "error",
         "useAsConstAssertion": "error",
@@ -174,6 +189,16 @@
             "noRestrictedImports": {
               "level": "error",
               "options": {
+                "paths": {
+                  "node:child_process": {
+                    "importNames": ["execSync", "execFileSync", "spawnSync"],
+                    "message": "Synchronous child_process calls block Pi Roam's event loop and can deadlock; use async execFile/spawn instead."
+                  },
+                  "child_process": {
+                    "importNames": ["execSync", "execFileSync", "spawnSync"],
+                    "message": "Synchronous child_process calls block Pi Roam's event loop and can deadlock; use async execFile/spawn instead."
+                  }
+                },
                 "patterns": [
                   {
                     "group": ["node:path", "node:path/*", "path", "path/*"],
@@ -192,6 +217,16 @@
                 ]
               }
             }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["test/**", "bin/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": "off"
           }
         }
       }

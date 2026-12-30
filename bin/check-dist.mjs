@@ -3,6 +3,7 @@ import { execFileSync } from "node:child_process";
 import { mkdtemp, readdir, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
+import { checkPackageNoPacotePrepareScripts } from "./pacote-guard.js";
 
 const ROOT = resolve(process.cwd());
 const DIST_DIR = join(ROOT, "dist");
@@ -21,31 +22,10 @@ async function listFiles(dir, prefix = "") {
   return files.sort();
 }
 
-const PACOTE_PREPARE_SCRIPTS = [
-  "build",
-  "prepare",
-  "prepack",
-  "preinstall",
-  "install",
-  "postinstall",
-];
-
-async function checkNoPacotePrepareScripts() {
-  const pkg = JSON.parse(await readFile(join(ROOT, "package.json"), "utf8"));
-  const scripts = pkg.scripts ?? {};
-  const forbidden = PACOTE_PREPARE_SCRIPTS.filter((name) => Object.hasOwn(scripts, name));
-  if (forbidden.length > 0) {
-    process.stderr.write(
-      `package.json defines pacote git-prepare trigger script(s): ${forbidden.join(", ")}.\n` +
-        `Rename them (e.g. "compile") so git installs skip nested \`npm install --include=dev\`.\n`,
-    );
-    return false;
-  }
-  return true;
-}
-
 async function main() {
-  if (!(await checkNoPacotePrepareScripts())) {
+  const pacoteCheck = await checkPackageNoPacotePrepareScripts(ROOT);
+  if (!pacoteCheck.ok) {
+    process.stderr.write(pacoteCheck.message);
     process.exitCode = 1;
     return;
   }
