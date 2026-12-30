@@ -1,0 +1,116 @@
+{
+  "$schema": "https://biomejs.dev/schemas/2.6.12/schema.json",
+  "extends": ["./biome/base.json"],
+  "files": {
+    "includes": ["!**/node_modules", "!**/package-lock.json", "!**/dist"]
+  },
+  "linter": {
+    "rules": {
+      "correctness": {
+        "useExhaustiveDependencies": {
+          "level": "error",
+          "options": {
+            "hooks": [
+              {
+                "name": "useMakeState",
+                "closureIndex": 1,
+                "dependenciesIndex": 2
+              }
+            ]
+          }
+        }
+      }
+    },
+    "domains": {
+      "react": "recommended"
+    }
+  },
+  "overrides": [
+    {
+      "includes": ["src/contract.ts", "src/form.ts"],
+      "linter": {
+        "rules": {
+          "correctness": {
+            "noNodejsModules": "error"
+          },
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": [
+                      "node:*",
+                      "@earendil-works/pi-roam/v1/server",
+                      "@earendil-works/pi-roam/v1/server/*",
+                      "@earendil-works/pi-roam/v1/worker",
+                      "@earendil-works/pi-roam/v1/worker/*",
+                      "@earendil-works/pi-roam/v1/web",
+                      "@earendil-works/pi-roam/v1/web/*"
+                    ],
+                    "message": "Contract/form modules must stay pure and environment-neutral."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["src/web.tsx"],
+      "linter": {
+        "rules": {
+          "correctness": {
+            "noNodejsModules": "error"
+          },
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": [
+                      "node:*",
+                      "@earendil-works/pi-roam/v1/server",
+                      "@earendil-works/pi-roam/v1/server/*",
+                      "@earendil-works/pi-roam/v1/worker",
+                      "@earendil-works/pi-roam/v1/worker/*"
+                    ],
+                    "message": "Browser web module must not import Node, server, or worker modules."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["src/relayed.ts", "src/worker-machine-env.ts"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": [
+                      "@earendil-works/pi-roam/v1/server",
+                      "@earendil-works/pi-roam/v1/server/*",
+                      "react",
+                      "react/*",
+                      "@earendil-works/elanor-react"
+                    ],
+                    "message": "Worker-safe modules must not import runtime server or UI modules."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

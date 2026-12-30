@@ -1,0 +1,103 @@
+{
+  "name": "@igouss/pi-roam-kit",
+  "version": "0.1.0",
+  "description": "Domain-agnostic foundational TypeScript kit, Biome fitness presets, and test harnesses for Pi Roam plugins.",
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/igouss/pi-roam-kit.git"
+  },
+  "engines": {
+    "node": ">=26.15.1"
+  },
+  "bin": {
+    "pi-plugin-typecheck": "./bin/pi-plugin-typecheck.mjs",
+    "pi-plugin-check": "./bin/pi-plugin-check.mjs",
+    "pi-plugin-test-pages": "./bin/pi-plugin-test-pages.mjs"
+  },
+  "exports": {
+    "./contract": {
+      "types": "./dist/contract.d.ts",
+      "default": "./dist/contract.js"
+    },
+    "./form": {
+      "types": "./dist/form.d.ts",
+      "default": "./dist/form.js"
+    },
+    "./relayed": {
+      "types": "./dist/relayed.d.ts",
+      "default": "./dist/relayed.js"
+    },
+    "./server/async": {
+      "types": "./dist/server-async.d.ts",
+      "default": "./dist/server-async.js"
+    },
+    "./server/config": {
+      "types": "./dist/server-config.d.ts",
+      "default": "./dist/server-config.js"
+    },
+    "./server/http": {
+      "types": "./dist/server-http.d.ts",
+      "default": "./dist/server-http.js"
+    },
+    "./server/machine-relay": {
+      "types": "./dist/server-machine-relay.d.ts",
+      "default": "./dist/server-machine-relay.js"
+    },
+    "./server/wasm": {
+      "types": "./dist/server-wasm.d.ts",
+      "default": "./dist/server-wasm.js"
+    },
+    "./worker/machine-env": {
+      "types": "./dist/worker-machine-env.d.ts",
+      "default": "./dist/worker-machine-env.js"
+    },
+    "./web": {
+      "types": "./dist/web.d.ts",
+      "default": "./dist/web.js"
+    },
+    "./testing": {
+      "types": "./dist/testing.d.ts",
+      "default": "./dist/testing.js"
+    },
+    "./biome/base.json": "./biome/base.json",
+    "./biome/ui.json": "./biome/ui.json",
+    "./biome/headless.json": "./biome/headless.json"
+  },
+  "files": [
+    "bin",
+    "biome",
+    "dist",
+    "README.md"
+  ],
+  "scripts": {
+    "build": "node -e \"import('node:fs').then(fs=>{fs.rmSync('dist',{recursive:true,force:true})})\" && tsc -p tsconfig.build.json",
+    "check:dist": "node bin/check-dist.mjs",
+    "format": "biome check --write .",
+    "lint": "biome check --error-on-warnings --diagnostic-level=info .",
+    "typecheck": "tsc --noEmit -p .",
+    "check": "npm run typecheck && npm run lint && npm run check:dist",
+    "test": "node --disable-warning=ExperimentalWarning --import @earendil-works/pi-roam/v1/testing/register --test --test-timeout=60000 test/*.test.ts"
+  },
+  "dependencies": {},
+  "peerDependencies": {
+    "@earendil-works/pi-roam": "^1.11.0",
+    "@earendil-works/elanor-react": "*",
+    "react": "^19.0.0"
+  },
+  "peerDependenciesMeta": {
+    "@earendil-works/elanor-react": {
+      "optional": true
+    },
+    "react": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^2.6.12",
+    "@earendil-works/pi-roam": "^1.12.0",
+    "@testing-library/dom": "10.4.2",
+    "@types/node": "^26.6.12",
+    "typescript": "^7.1.2"
+  }
+}

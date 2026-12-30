@@ -1,0 +1,57 @@
+{
+  "$schema": "https://biomejs.dev/schemas/2.6.12/schema.json",
+  "extends": ["./base.json"],
+  "linter": {
+    "rules": {
+      "correctness": {
+        "useExhaustiveDependencies": {
+          "level": "error",
+          "options": {
+            "hooks": [
+              {
+                "name": "useMakeState",
+                "closureIndex": 1,
+                "dependenciesIndex": 2
+              }
+            ]
+          }
+        }
+      }
+    },
+    "domains": {
+      "react": "recommended"
+    }
+  },
+  "overrides": [
+    {
+      "includes": ["*.tsx", "!test/**"],
+      "linter": {
+        "rules": {
+          "correctness": {
+            "noNodejsModules": "error"
+          },
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": [
+                      "@earendil-works/pi-roam/v1/server",
+                      "@earendil-works/pi-roam/v1/server/*",
+                      "@igouss/pi-roam-kit/server/*",
+                      "./server.ts",
+                      "./*.server.ts",
+                      "./worker.ts"
+                    ],
+                    "message": "Browser UI facet must not import server-only or worker modules."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

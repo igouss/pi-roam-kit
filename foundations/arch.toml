@@ -1,0 +1,32 @@
+# Tier-0 architecture boundaries for igouss/pi-roam-kit
+tier = 0
+
+[[unit]]
+name = "pi-roam-kit-contract"
+path = "."
+language = "typescript"
+role = "api"
+files = ["src/contract.ts", "src/form.ts"]
+
+[[unit]]
+name = "pi-roam-kit-web"
+path = "."
+language = "typescript"
+role = "entry"
+files = ["src/web.tsx"]
+
+[[unit]]
+name = "pi-roam-kit-runtime"
+path = "."
+language = "typescript"
+role = "entry"
+files = [
+  "src/relayed.ts",
+  "src/server-async.ts",
+  "src/server-config.ts",
+  "src/server-http.ts",
+  "src/server-machine-relay.ts",
+  "src/server-wasm.ts",
+  "src/worker-machine-env.ts",
+  "src/testing.ts",
+]
