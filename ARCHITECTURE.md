@@ -8,7 +8,8 @@ Tier-0 shared infrastructure kit for first-party Pi Roam plugins. Contains zero 
 - `src/relayed.ts` and `src/worker-machine-env.ts` stay worker-safe (zero runtime imports from `@earendil-works/pi-roam/v1/server*` and zero UI imports).
 - `src/web.tsx` stays browser-safe (zero Node, server, or worker imports; composes strictly on Elanor and Pi Roam native primitives with zero custom CSS and zero iframes).
 - `src/server-*.ts` encapsulate server-only config, vault secrets, HTTP fetching, ticketed local Unix relays, async queues, and Rust->WASM linear-memory loading.
-- `src/testing.ts` and `bin/*.mjs` remain dev/test-only helpers using dereferenced dependency copies so Chord's `realpath` containment checks pass cleanly.
+- `src/testing-page.ts` (`./testing/page`) stays browser-safe with zero Node or server imports so in-page `*.test.tsx` bundles never pull Node built-ins.
+- `src/testing.ts` and `bin/*.mjs` remain dev/test-only helpers using dereferenced transitive dependency copies so Chord's `realpath` containment checks pass cleanly.
 
 ## Referenced Architecture Decision Records
 

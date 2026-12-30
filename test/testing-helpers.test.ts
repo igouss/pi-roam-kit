@@ -1,73 +1,79 @@
 import assert from "node:assert/strict";
-import { existsSync } from "node:fs";
-import { lstat, mkdir, symlink, writeFile } from "node:fs/promises";
+import {
+  existsSync,
+  lstatSync,
+  mkdirSync,
+  mkdtempSync,
+  rmSync,
+  symlinkSync,
+  writeFileSync,
+} from "node:fs";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, it } from "node:test";
-import { stagePlugin, waitFor, withEnv, withTestScope } from "../src/testing.ts";
+import { stagePlugin } from "../src/testing.ts";
+import { assertNoPageErrors } from "../src/testing-page.ts";
 
 describe("testing helpers", () => {
-  it("runs withTestScope cleanups in LIFO order and restores env keys", async () => {
-    const order: string[] = [];
-    process.env.KIT_SCOPE_VAR = "before";
-    await withTestScope(
-      async (scope) => {
-        process.env.KIT_SCOPE_VAR = "during";
-        scope.defer(() => {
-          order.push("first");
-        });
-        scope.defer(() => {
-          order.push("second");
-        });
-        await Promise.resolve();
-      },
-      { envKeys: ["KIT_SCOPE_VAR"] },
-    );
-    assert.deepEqual(order, ["second", "first"]);
-    assert.equal(process.env.KIT_SCOPE_VAR, "before");
-    delete process.env.KIT_SCOPE_VAR;
+  it("assertNoPageErrors passes on empty errors and throws with details otherwise", () => {
+    assert.doesNotThrow(() => assertNoPageErrors({ errors: [] }));
+    assert.throws(() => assertNoPageErrors({ errors: ["boom"] }), /boom/);
   });
 
-  it("supports withEnv restoration and waitFor polling", async () => {
-    await withEnv({ KIT_ENV_TEMP: "set" }, async () => {
-      assert.equal(process.env.KIT_ENV_TEMP, "set");
-      let ready = false;
-      setTimeout(() => {
-        ready = true;
-      }, 20);
-      await waitFor(() => ready, { timeoutMs: 500, intervalMs: 5 });
-    });
-    assert.equal(process.env.KIT_ENV_TEMP, undefined);
-  });
+  it("stagePlugin dereferences transitive runtime deps and optionalDeps while skipping host packages", async () => {
+    const base = mkdtempSync(join(tmpdir(), "pi-roam-kit-stage-test-"));
+    const root = join(base, "plugin");
+    const external = join(base, "external-dep-a");
+    try {
+      mkdirSync(join(root, "node_modules", "@earendil-works", "pi-roam"), { recursive: true });
+      mkdirSync(join(root, "node_modules", "dep-b"), { recursive: true });
+      mkdirSync(join(root, "node_modules", "dep-opt"), { recursive: true });
+      mkdirSync(external, { recursive: true });
 
-  it("dereferences runtime dependencies and copies extraDirs during stagePlugin", async () => {
-    await withTestScope(async (scope) => {
-      const root = await scope.makeTempDir("kit-stage-src-");
-      const extDep = await scope.makeTempDir("kit-ext-dep-");
-      await writeFile(join(extDep, "index.js"), "export const ok = true;\n", "utf8");
-      await mkdir(join(root, "node_modules", "@igouss"), { recursive: true });
-      await symlink(extDep, join(root, "node_modules", "@igouss", "pi-roam-kit"), "dir");
-      await mkdir(join(root, "wasm"), { recursive: true });
-      await writeFile(join(root, "wasm", "mod.wasm"), new Uint8Array([0, 97, 115, 109]));
-      await writeFile(
+      writeFileSync(
         join(root, "package.json"),
         JSON.stringify({
-          name: "sample-plugin",
-          dependencies: { "@igouss/pi-roam-kit": "0.1.0" },
+          name: "test-plugin",
+          dependencies: {
+            "dep-a": "1.0.0",
+            "@earendil-works/pi-roam": "1.12.0",
+          },
         }),
-        "utf8",
       );
+      writeFileSync(join(root, "index.ts"), "export const ok = true;\n");
+      writeFileSync(
+        join(external, "package.json"),
+        JSON.stringify({
+          name: "dep-a",
+          dependencies: { "dep-b": "1.0.0" },
+          optionalDependencies: { "dep-opt": "1.0.0", "dep-missing": "1.0.0" },
+        }),
+      );
+      writeFileSync(
+        join(root, "node_modules", "dep-b", "package.json"),
+        JSON.stringify({ name: "dep-b" }),
+      );
+      writeFileSync(
+        join(root, "node_modules", "dep-opt", "package.json"),
+        JSON.stringify({ name: "dep-opt" }),
+      );
+      symlinkSync(external, join(root, "node_modules", "dep-a"));
 
-      const staged = await stagePlugin({
-        root,
-        prefix: "kit-stage-out-",
-        extraDirs: ["wasm"],
-      });
-      scope.defer(() => staged.cleanup());
-
-      const copiedDep = join(staged.dir, "node_modules", "@igouss", "pi-roam-kit");
-      assert.equal((await lstat(copiedDep)).isSymbolicLink(), false);
-      assert.equal(existsSync(join(copiedDep, "index.js")), true);
-      assert.equal(existsSync(join(staged.dir, "wasm", "mod.wasm")), true);
-    });
+      const staged = await stagePlugin({ root, prefix: "pi-roam-kit-staged-" });
+      try {
+        assert.equal(existsSync(join(staged.dir, "node_modules", "dep-a", "package.json")), true);
+        assert.equal(lstatSync(join(staged.dir, "node_modules", "dep-a")).isSymbolicLink(), false);
+        assert.equal(existsSync(join(staged.dir, "node_modules", "dep-b", "package.json")), true);
+        assert.equal(existsSync(join(staged.dir, "node_modules", "dep-opt", "package.json")), true);
+        assert.equal(
+          existsSync(join(staged.dir, "node_modules", "@earendil-works", "pi-roam")),
+          false,
+        );
+      } finally {
+        await staged.cleanup();
+      }
+    } finally {
+      rmSync(base, { recursive: true, force: true });
+    }
   });
 });

@@ -6,7 +6,7 @@ name = "pi-roam-kit-contract"
 path = "."
 language = "typescript"
 role = "api"
-files = ["src/contract.ts", "src/form.ts"]
+files = ["src/contract.ts", "src/form.ts", "src/testing-page.ts"]
 
 [[unit]]
 name = "pi-roam-kit-web"

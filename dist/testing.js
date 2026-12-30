@@ -1,4 +1,3 @@
-import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { existsSync } from "node:fs";
 import { cp, mkdtemp, readdir, readFile, rm } from "node:fs/promises";
@@ -14,23 +13,62 @@ const HOST_PACKAGES = new Set([
     "react",
     "react-dom",
 ]);
-async function copyRuntimeDependencies(root, targetDir) {
-    const pkgPath = join(root, "package.json");
+async function readManifest(dir) {
+    const pkgPath = join(dir, "package.json");
     if (!existsSync(pkgPath)) {
+        return undefined;
+    }
+    return JSON.parse(await readFile(pkgPath, "utf8"));
+}
+function runtimeDepNames(manifest) {
+    return [
+        ...Object.keys(manifest.dependencies ?? {}),
+        ...Object.keys(manifest.optionalDependencies ?? {}),
+    ];
+}
+async function resolveDependencyDir(root, targetDir, item, copiedHoisted) {
+    if (item.pkgDir !== root) {
+        const nestedDir = join(item.pkgDir, "node_modules", item.dep);
+        if (existsSync(nestedDir)) {
+            return nestedDir;
+        }
+    }
+    if (copiedHoisted.has(item.dep)) {
+        return undefined;
+    }
+    const hoistedDir = join(root, "node_modules", item.dep);
+    if (!existsSync(hoistedDir)) {
+        return undefined;
+    }
+    copiedHoisted.add(item.dep);
+    await cp(hoistedDir, join(targetDir, "node_modules", item.dep), {
+        recursive: true,
+        dereference: true,
+    });
+    return hoistedDir;
+}
+async function copyRuntimeDependencies(root, targetDir) {
+    const rootManifest = await readManifest(root);
+    if (rootManifest === undefined) {
         return;
     }
-    const pkg = JSON.parse(await readFile(pkgPath, "utf8"));
-    const deps = Object.keys(pkg.dependencies ?? {});
-    for (const dep of deps) {
-        if (HOST_PACKAGES.has(dep)) {
+    const copiedHoisted = new Set();
+    const visitedDirs = new Set();
+    const queue = runtimeDepNames(rootManifest).map((dep) => ({ pkgDir: root, dep }));
+    while (queue.length > 0) {
+        const item = queue.shift();
+        if (item === undefined || HOST_PACKAGES.has(item.dep)) {
             continue;
         }
-        const srcDep = join(root, "node_modules", dep);
-        if (!existsSync(srcDep)) {
+        const resolvedDir = await resolveDependencyDir(root, targetDir, item, copiedHoisted);
+        if (resolvedDir === undefined || visitedDirs.has(resolvedDir)) {
             continue;
         }
-        const dstDep = join(targetDir, "node_modules", dep);
-        await cp(srcDep, dstDep, { recursive: true, dereference: true });
+        visitedDirs.add(resolvedDir);
+        const manifest = await readManifest(resolvedDir);
+        for (const nextDep of manifest === undefined ? [] : runtimeDepNames(manifest)) {
+            queue.push({ pkgDir: resolvedDir, dep: nextDep });
+        }
     }
 }
 /**
@@ -239,8 +277,4 @@ export function createPageHeadScriptsFacet() {
             compose: (entries) => JSON.stringify(entries.map((entry) => entry.value)),
         });
     });
-}
-/** Asserts that a `componentPage` session recorded zero browser or React errors. */
-export function assertNoPageErrors(page) {
-    assert.equal(page.errors.length, 0, `unexpected browser/React errors: ${JSON.stringify(page.errors)}`);
 }

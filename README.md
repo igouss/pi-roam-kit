@@ -11,20 +11,21 @@ Domain-agnostic foundational TypeScript kit, extendable Biome fitness presets, C
 
 ## Subpath Exports
 
-| Subpath                           | Purpose                                                                                                                                                                    |
-| :-------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Subpath                           | Purpose                                                                                                                                    |
+| :-------------------------------- | :----------------------------------------------------------------------------------------------------------------------------------------- |
 | `./contract`                      | Pure schemas (`SecretUpdate`, `VaultTokenRef`, `RelayTarget`, `ChannelHolder`), `problemOf`, `redactSecret`, `hostnameOf`, `omitUndefined` |
-| `./form`                          | Pure form helpers (`secretUpdateOf`, `formatEpoch`, `splitTokens`, `splitLines`, `parseIntRange`)                                                                          |
-| `./relayed`                       | Worker- and server-safe Unix-socket `pi-env` relay client transport (`relayed`)                                                                                            |
-| `./server/async`                  | `SerialQueue` and `KeyedQueue` FIFO async serialization primitives                                                                                                         |
-| `./server/config`                 | Vault secret helpers, `*_FILE` env fallback, `requireOwner`, `createPolicyValue`, hardened URL normalization                                                               |
-| `./server/http`                   | `combineAbortTimeout`, `openSchema`, `HttpClientError`, `readBoundedText`, `readBoundedJson`, `fetchBoundedJson`                                                           |
-| `./server/machine-relay`          | `LocalRelay`, `worksOnMachineKind`, `serveMachineTargets`, `createTicketedChannelHub`, `createRelayedMachineConnector`                                                     |
-| `./server/wasm`                   | `resolveWasmBundle`, `loadWasmSource`, `WasmLinearMemoryBridge`                                                                                                            |
-| `./worker/machine-env`            | `RelayedMachineConnections` and `contributeRelayedMachineEnvs`                                                                                                             |
-| `./web`                           | `useIsOwner`, `useSettingsDraft`, `useSafeAction`, `SwitchRow`, `VaultSecretField`, `ProblemBanner`, `SectionTable`, `CopyableValueRow`                                    |
-| `./testing`                       | `stagePlugin`, `runPageTests`, `withEnv`, `withEnvSync`, `withTestScope`, `waitFor`, `makeTestHttpRequest`, `createPageHeadScriptsFacet`, `assertNoPageErrors`             |
-| `./biome/{base,ui,headless}.json` | Extendable Biome architecture-fitness presets                                                                                                                              |
+| `./form`                          | Pure form helpers (`secretUpdateOf`, `formatEpoch`, `splitTokens`, `splitLines`, `parseIntRange`)                                          |
+| `./relayed`                       | Worker- and server-safe Unix-socket `pi-env` relay client transport (`relayed`)                                                            |
+| `./server/async`                  | `SerialQueue` and `KeyedQueue` FIFO async serialization primitives                                                                         |
+| `./server/config`                 | Vault secret helpers, `*_FILE` env fallback, `requireOwner`, `createPolicyValue`, hardened URL normalization                               |
+| `./server/http`                   | `combineAbortTimeout`, `openSchema`, `HttpClientError`, `readBoundedText`, `readBoundedJson`, `fetchBoundedJson`                           |
+| `./server/machine-relay`          | `LocalRelay`, `worksOnMachineKind`, `serveMachineTargets`, `createTicketedChannelHub`, `createRelayedMachineConnector`                     |
+| `./server/wasm`                   | `resolveWasmBundle`, `loadWasmSource`, `WasmLinearMemoryBridge`                                                                            |
+| `./worker/machine-env`            | `RelayedMachineConnections` and `contributeRelayedMachineEnvs`                                                                             |
+| `./web`                           | `useIsOwner`, `useSettingsDraft`, `useSafeAction`, `SwitchRow`, `VaultSecretField`, `ProblemBanner`, `SectionTable`, `CopyableValueRow`    |
+| `./testing`                       | `stagePlugin`, `runPageTests`, `withEnv`, `withEnvSync`, `withTestScope`, `waitFor`, `makeTestHttpRequest`, `createPageHeadScriptsFacet`   |
+| `./testing/page`                  | `assertNoPageErrors` (browser-safe, zero Node imports)                                                                                     |
+| `./biome/{base,ui,headless}.json` | Extendable Biome architecture-fitness presets                                                                                              |
 
 ## CLI Binaries
 
