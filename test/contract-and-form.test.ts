@@ -28,6 +28,9 @@ describe("contract helpers", () => {
   it("normalizes host headers and rejects multi-value, malformed IPv6, and control chars", () => {
     assert.equal(hostnameOf("Example.COM:8443"), "example.com");
     assert.equal(hostnameOf("[::1]:8787"), "[::1]");
+    assert.equal(hostnameOf("[::1]"), "[::1]");
+    assert.equal(hostnameOf("[::1]junk"), "");
+    assert.equal(hostnameOf("[::1]:abc"), "");
     assert.equal(hostnameOf("  pi.tailnet.ts.net  "), "pi.tailnet.ts.net");
     assert.equal(hostnameOf("a.example, b.example"), "");
     assert.equal(hostnameOf("[::1"), "");

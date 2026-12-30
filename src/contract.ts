@@ -94,6 +94,10 @@ export function hostnameOf(hostHeader: string | null): string {
     if (closeIdx === -1) {
       return "";
     }
+    const rest = trimmed.slice(closeIdx + 1);
+    if (rest.length > 0 && !/^:\d+$/.test(rest)) {
+      return "";
+    }
     return trimmed.slice(0, closeIdx + 1).toLowerCase();
   }
   const colonIdx = trimmed.indexOf(":");
